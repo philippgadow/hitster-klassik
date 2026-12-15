@@ -27,7 +27,9 @@ import urllib.request
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 API = "https://commons.wikimedia.org/w/api.php"
-UA = "hitster-klassik/1.0 (https://github.com/philippgadow/hitster-klassik)"
+IA_SEARCH_API = "https://archive.org/advancedsearch.php"
+IA_METADATA_API = "https://archive.org/metadata/"
+UA = "hitster-klassik/1.0 (https://github.com/annabottlinger/hitster-klassik)"
 AUDIO_EXT = (".ogg", ".oga", ".opus", ".flac", ".wav", ".mp3", ".webm")
 LAENGE = 15  # Sekunden
 CLIP_VERSION = "1"  # erhöhen, wenn sich die ffmpeg-Parameter ändern
@@ -46,9 +48,7 @@ def strip_html(s):
     return re.sub(r"\s+", " ", html.unescape(s)).strip()
 
 
-def api(params):
-    params = dict(params, format="json", formatversion="2")
-    url = API + "?" + urllib.parse.urlencode(params)
+def json_request(url):
     for versuch in range(4):
         try:
             req = urllib.request.Request(url, headers={"User-Agent": UA})
@@ -59,6 +59,12 @@ def api(params):
                 raise
             print(f"  API-Fehler ({e}), neuer Versuch …", file=sys.stderr)
             time.sleep(2 ** (versuch + 1))
+
+
+def api(params):
+    params = dict(params, format="json", formatversion="2")
+    url = API + "?" + urllib.parse.urlencode(params)
+    return json_request(url)
 
 
 INFO_PROPS = "url|size|mime|extmetadata"
@@ -88,29 +94,134 @@ def datei_info(titel):
 
 
 def suchen(werk):
-    """Sucht auf Commons und nimmt den ersten Treffer, dessen Dateiname alle Muster enthält."""
-    data = api({
-        "action": "query", "generator": "search", "gsrnamespace": "6", "gsrlimit": "40",
-        "gsrsearch": werk["suche"] + " filetype:audio",
-        "prop": "imageinfo", "iiprop": INFO_PROPS,
-    })
-    pages = sorted(data.get("query", {}).get("pages", []), key=lambda p: p.get("index", 0))
+    """Sucht mit mehreren Titelfassungen und bevorzugt passende Commons-Dateinamen."""
     muster = [re.compile(t) for t in werk.get("treffer", [])]
     ohne = re.compile("|".join([AUSSCHLUSS] + werk.get("ohne", [])))
     kandidaten = []
-    for p in pages:
-        titel = p["title"]
-        if not norm(titel).endswith(AUDIO_EXT) or ohne.search(norm(titel)):
-            continue
-        info = info_aus_seite(p)
-        if not info:
-            continue
-        kandidaten.append(info)
-        if all(m.search(norm(titel)) for m in muster):
-            return info, None
+    queries = dict.fromkeys((
+        werk.get("suche", ""),
+        f"{werk['komponist']} {werk['werk']}",
+        werk["werk"],
+    ))
+    gesehene = set()
+    for query in filter(None, queries):
+        data = api({
+            "action": "query", "generator": "search", "gsrnamespace": "6", "gsrlimit": "100",
+            "gsrsearch": query + " filetype:audio",
+            "prop": "imageinfo", "iiprop": INFO_PROPS,
+        })
+        pages = sorted(data.get("query", {}).get("pages", []), key=lambda p: p.get("index", 0))
+        for p in pages:
+            titel = p["title"]
+            if titel in gesehene:
+                continue
+            gesehene.add(titel)
+            if not norm(titel).endswith(AUDIO_EXT) or ohne.search(norm(titel)):
+                continue
+            info = info_aus_seite(p)
+            if not info:
+                continue
+            kandidaten.append(info)
+            if all(m.search(norm(titel)) for m in muster):
+                return info, None
     if kandidaten:
         return kandidaten[0], "kein Dateiname passt zu den Suchmustern – bitte anhören und ggf. 'datei' festlegen"
     return None, "keine Aufnahme gefunden"
+
+
+def reusable_ia_license(url):
+    url = (url or "").lower().rstrip("/")
+    return bool(re.search(
+        r"creativecommons\.org/(licenses/by/[0-9.]+|publicdomain/(zero|mark)/[0-9.]+)$",
+        url,
+    ))
+
+
+def ia_suchen(werk):
+    """Findet eine passende, frei nachnutzbare Audioaufnahme auf Internet Archive."""
+    muster = [re.compile(t) for t in werk.get("treffer", [])]
+    ohne = re.compile("|".join([AUSSCHLUSS] + werk.get("ohne", [])))
+    queries = dict.fromkeys((
+        werk.get("suche", ""),
+        f"{werk['komponist']} {werk['werk']}",
+        werk["werk"],
+    ))
+    for query in filter(None, queries):
+        escaped = query.replace("\\", "\\\\").replace('"', '\\"')
+        params = urllib.parse.urlencode({
+            "q": f'mediatype:audio AND (title:"{escaped}" OR description:"{escaped}")',
+            "fl[]": ["identifier", "title", "creator"],
+            "rows": "20",
+            "sort[]": "downloads desc",
+            "output": "json",
+        }, doseq=True)
+        data = json_request(IA_SEARCH_API + "?" + params)
+        docs = data.get("response", {}).get("docs", [])
+        for doc in docs:
+            identifier = doc.get("identifier")
+            if not identifier:
+                continue
+            meta_url = IA_METADATA_API + urllib.parse.quote(identifier, safe="")
+            record = json_request(meta_url)
+            metadata = record.get("metadata", {})
+            license_url = metadata.get("licenseurl", "")
+            if isinstance(license_url, list):
+                license_url = license_url[0] if license_url else ""
+            if not reusable_ia_license(license_url):
+                continue
+
+            creator = metadata.get("creator", doc.get("creator", ""))
+            if isinstance(creator, list):
+                creator = ", ".join(str(c) for c in creator)
+            title = metadata.get("title", doc.get("title", ""))
+            if isinstance(title, list):
+                title = " ".join(str(t) for t in title)
+            files = [
+                f for f in record.get("files", [])
+                if os.path.splitext(f.get("name", "").lower())[1] in AUDIO_EXT
+                and not re.search(r"sample|preview|thumbnail", f.get("name", ""), re.I)
+                and str(f.get("private", "")).lower() != "true"
+            ]
+            files.sort(key=lambda f: (
+                os.path.splitext(f.get("name", "").lower())[1] not in (".flac", ".ogg", ".mp3"),
+                -int(f.get("size", 0) or 0) if str(f.get("size", 0) or 0).isdigit() else 0,
+            ))
+            for audio_file in files:
+                name = audio_file["name"]
+                searchable = norm(f"{title} {creator} {name}")
+                if ohne.search(searchable) or not all(m.search(searchable) for m in muster):
+                    continue
+                return {
+                    "datei": name,
+                    "url": f"https://archive.org/download/{urllib.parse.quote(identifier, safe='')}/{urllib.parse.quote(name, safe='/')}",
+                    "seite": f"https://archive.org/details/{urllib.parse.quote(identifier, safe='')}",
+                    "groesse": int(audio_file.get("size", 0) or 0),
+                    "autor": str(creator),
+                    "lizenz": str(license_url),
+                    "beschreibung": str(title),
+                }, None
+    return None, "keine passende, frei lizenzierte Aufnahme auf Internet Archive gefunden"
+
+
+def suchen_mit_fallback(werk):
+    """Bevorzugt Commons; verwendet Internet Archive nur bei fehlendem exaktem Treffer."""
+    commons_info, commons_warnung = None, None
+    try:
+        commons_info, commons_warnung = suchen(werk)
+    except Exception as e:  # noqa: BLE001
+        commons_warnung = f"Wikimedia-Suche fehlgeschlagen: {e}"
+    if commons_info and not commons_warnung:
+        return commons_info, None
+
+    try:
+        archive_info, archive_warnung = ia_suchen(werk)
+    except Exception as e:  # noqa: BLE001
+        archive_info, archive_warnung = None, f"Internet-Archive-Suche fehlgeschlagen: {e}"
+    if archive_info:
+        return archive_info, "Internet Archive als Ausweichquelle verwendet"
+    if commons_info:
+        return commons_info, f"{commons_warnung}; {archive_warnung}"
+    return None, f"{commons_warnung}; {archive_warnung}"
 
 
 def herunterladen(url, ziel):
@@ -194,10 +305,10 @@ def main():
                 if not info:
                     raise RuntimeError(f"Datei '{w['datei']}' nicht auf Commons gefunden")
             else:
-                info, warnung = suchen(w)
+                info, warnung = suchen_mit_fallback(w)
                 if not info:
                     raise RuntimeError(warnung)
-                time.sleep(0.5)  # höflich zur API
+                time.sleep(0.5)  # höflich zu den APIs
 
             schluessel = hashlib.sha1(f"{CLIP_VERSION}|{info['url']}|{w.get('start', 0)}".encode()).hexdigest()[:16]
             cache_datei = os.path.join(args.cache, f"{w['id']}-{schluessel}.mp3")
