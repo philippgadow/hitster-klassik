@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Hitster Klassik – Spielanleitung</title>
+<style>
+  @page { size: A4; margin: 0; }
+  * { box-sizing: border-box; margin: 0; }
+  body { width: 210mm; height: 297mm; color: #1d1a2e; font: 10.5pt/1.42 "Liberation Serif", Georgia, serif;
+    display: flex; flex-direction: column; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  header { background: #14112a; color: #f4efe4; padding: 11mm 16mm 9mm; display: flex; justify-content: space-between; align-items: center; }
+  h1 { font-size: 32pt; line-height: 1.1; }
+  h1 span { color: #e3b964; font-style: italic; }
+  header p { color: #cfc8e2; font-size: 12pt; margin-top: 2mm; }
+  .fakten { margin-top: 3mm; color: #e3b964; font-size: 10.5pt; }
+  .qr { text-align: center; font-size: 8.5pt; color: #cfc8e2; }
+  .qr div { background: #fff; padding: 2.5mm; border-radius: 2mm; width: 31mm; height: 31mm; margin: 0 auto 1.5mm; }
+  .qr svg { width: 100%; height: 100%; display: block; }
+  main { flex: 1; padding: 7mm 16mm 0; display: flex; flex-direction: column; justify-content: space-between; }
+  h2 { font-size: 14pt; color: #7a5a12; border-bottom: .3mm solid #e3b964; padding-bottom: .8mm; margin-bottom: 2mm; }
+  .zwei { display: grid; grid-template-columns: 1fr 1fr; gap: 9mm; }
+  ul, ol { padding-left: 5mm; }
+  li { margin-bottom: 1.1mm; }
+  .bild { background: #f3f0ea; border-radius: 2mm; padding: 4mm 6mm 3mm; text-align: center; }
+  .linie { display: flex; justify-content: center; align-items: center; gap: 4mm; }
+  .k { width: 29mm; height: 23mm; border-radius: 1.5mm; display: flex; flex-direction: column; justify-content: center; font-size: 8pt; line-height: 1.25; }
+  .k b { font-size: 17pt; line-height: 1.2; }
+  .barock { background: #d8ebe4; } .klassik { background: #f3dcdc; } .romantik { background: #dfdcf2; }
+  .neu { border: .5mm dashed #b4364f; background: #fff; color: #b4364f; }
+  .bild p { font-size: 9.5pt; margin-top: 2.5mm; }
+  footer { padding: 4mm 16mm 7mm; font-size: 8.5pt; color: #666; text-align: center; }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>Hitster <span>Klassik</span></h1>
+    <p>Hören, einordnen, Zeitleiste bauen</p>
+    <p class="fakten">2 bis 6 Spieler oder Teams · 50 Karten · 1 Handy mit Internet</p>
+  </div>
+  <div class="qr"><div id="qr"></div>Webapp öffnen</div>
+</header>
+<main>
+  <section>
+    <h2>Ziel</h2>
+    <p>Du hörst 15 Sekunden klassische Musik und schätzt, wann das Werk <b>komponiert</b> wurde. Sammle <b>10 Karten</b> in der richtigen Reihenfolge in deiner Zeitleiste, bevor es die anderen schaffen.</p>
+  </section>
+  <section class="zwei">
+    <div>
+      <h2>Vorbereitung</h2>
+      <ol>
+        <li>Karten mischen und mit dem <b>QR-Code nach oben</b> stapeln. Die Rückseite verrät die Lösung!</li>
+        <li>Alle ziehen eine Karte und legen sie mit der <b>Jahreszahl nach oben</b> vor sich hin. Das ist der Anfang der Zeitleiste.</li>
+        <li>Den QR-Code oben rechts scannen und in der Webapp den Zugriff auf die Kamera erlauben.</li>
+        <li>Ton am Handy laut stellen. Wer zuletzt im Konzert war, beginnt.</li>
+      </ol>
+    </div>
+    <div>
+      <h2>Ein Zug</h2>
+      <ol>
+        <li><b>Scannen:</b> „Karte scannen“ antippen und die oberste Karte vor die Kamera halten, ohne sie umzudrehen.</li>
+        <li><b>Hören:</b> Der Schnipsel startet. Falls nicht, auf den großen Knopf tippen. „Nochmal“ spielt ihn erneut.</li>
+        <li><b>Einordnen:</b> Die Karte verdeckt an die passende Stelle der eigenen Zeitleiste legen.</li>
+        <li><b>Auflösen:</b> Karte umdrehen. Richtig? Dann bleibt sie liegen. Falsch? Dann kommt sie auf die Ablage.</li>
+        <li>Die nächste Person tippt auf „Nächste Karte“.</li>
+      </ol>
+    </div>
+  </section>
+  <section class="bild">
+    <div class="linie">
+      <div class="k barock"><b>1741</b>Händel<br>Halleluja</div>
+      <div class="k klassik"><b>1787</b>Mozart<br>Kleine Nachtmusik</div>
+      <div class="k neu"><b>?</b>neue Karte</div>
+      <div class="k romantik"><b>1875</b>Bizet<br>Habanera</div>
+    </div>
+    <p>Links liegt das älteste Werk, rechts das jüngste. Hier ist die neue Karte richtig, wenn ihr Jahr zwischen 1787 und 1875 liegt.</p>
+  </section>
+  <section class="zwei">
+    <div>
+      <h2>Gut zu wissen</h2>
+      <ul>
+        <li>Es zählt das Jahr der Komposition, nicht das der Aufnahme.</li>
+        <li>Bei gleichem Jahr sind beide Seiten richtig.</li>
+        <li>Steht „ca.“ dabei, ist das Jahr ungefähr. Für das Spiel gilt die gedruckte Zahl.</li>
+        <li>Ist der Stapel leer, die Ablage neu mischen.</li>
+      </ul>
+    </div>
+    <div>
+      <h2>Spielende</h2>
+      <p>Hat jemand 10 Karten in der Zeitleiste (die Startkarte zählt mit), wird die Runde zu Ende gespielt, damit alle gleich oft dran waren. Dann gewinnt die längste Zeitleiste. Bei Gleichstand entscheidet eine weitere Karte pro Person.</p>
+    </div>
+  </section>
+  <section>
+    <h2>Varianten</h2>
+    <ul>
+      <li><b>Für Kenner:</b> Die Karte bleibt nur liegen, wenn du auch Komponist oder Werk nennst.</li>
+      <li><b>Einspruch:</b> Vor dem Umdrehen darf eine andere Person eine andere Stelle tippen. Stimmt nur ihr Tipp, bekommt sie die Karte.</li>
+      <li><b>Gemeinsam:</b> Alle bauen an einer Zeitleiste. Schafft ihr 10 Karten, bevor 5 falsch liegen?</li>
+    </ul>
+  </section>
+</main>
+<footer>philippgadow.github.io/hitster-klassik</footer>
+<script src="../site/vendor/qrcode.js"></script>
+<script>
+  const qr = qrcode(0, 'M');
+  qr.addData('https://philippgadow.github.io/hitster-klassik/');
+  qr.make();
+  document.getElementById('qr').innerHTML = qr.createSvgTag({ cellSize: 4, margin: 0, scalable: true });
+</script>
+</body>
+</html>
