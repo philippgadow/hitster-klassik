@@ -4,27 +4,37 @@
 <meta charset="utf-8">
 <title>Hitster Klassik – Spielanleitung</title>
 <style>
+  /* Farben aus site/style.css, Epochenfarben aus site/druck.html */
   @page { size: A4; margin: 0; }
   * { box-sizing: border-box; margin: 0; }
-  body { width: 210mm; height: 297mm; padding: 28mm 32mm 24mm; color: #000; font: 12.5pt/1.5 "Liberation Serif", Georgia, serif; hyphens: auto; }
-  header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 9mm; }
-  h1 { font-size: 27pt; font-weight: normal; line-height: 1.15; }
-  h2 { font-size: 12.5pt; margin-top: 6.5mm; }
+  body { width: 210mm; height: 297mm; color: #1d1a2e; font: 12.5pt/1.5 "Liberation Serif", Georgia, serif; hyphens: auto;
+    -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  header { background: radial-gradient(ellipse at top, #221c45, #14112a 70%); color: #f4efe4; padding: 15mm 28mm;
+    display: flex; justify-content: space-between; align-items: center; }
+  h1 { font-size: 36pt; font-weight: 600; line-height: 1.15; }
+  h1 span { color: #e3b964; font-style: italic; }
+  header p { font-size: 15pt; color: #b9b2cf; }
+  main { padding: 11mm 28mm 0; }
+  h2 { font-size: 14pt; color: #8a6414; margin-top: 6.5mm; }
   p + p { margin-top: 2.5mm; }
-  #qr { width: 27mm; height: 27mm; }
+  #qr { width: 34mm; height: 34mm; padding: 3mm; background: #fff; border-radius: 2.5mm; }
   #qr svg { width: 100%; height: 100%; display: block; }
   .linie { display: flex; gap: 5mm; margin: 5mm 0; }
-  .linie div { width: 25mm; height: 25mm; border: .25mm solid #000; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 9.5pt; line-height: 1.3; }
-  .linie span { font-size: 16pt; }
-  .linie .neu { border-style: dashed; }
+  .linie div { width: 27mm; height: 27mm; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 10pt; line-height: 1.3; }
+  .linie span { font-size: 18pt; font-weight: bold; }
+  .barock { background: #d8ebe4; } .klassik { background: #f3dcdc; } .romantik { background: #dfdcf2; }
+  .linie .neu { background: #14112a; color: #e3b964; }
 </style>
 </head>
 <body>
 <header>
-  <h1>Hitster Klassik<br>Spielanleitung</h1>
+  <div>
+    <h1>Hitster <span>Klassik</span></h1>
+    <p>Spielanleitung</p>
+  </div>
   <div id="qr"></div>
 </header>
-
+<main>
 <p>Ihr hört kurze Ausschnitte aus klassischen Werken und sortiert sie danach, wann sie komponiert wurden. Wer als Erstes zehn Karten in der richtigen Reihenfolge vor sich liegen hat, gewinnt.</p>
 
 <h2>Vorbereitung</h2>
@@ -33,10 +43,10 @@
 <h2>Spielablauf</h2>
 <p>Wer dran ist, scannt die oberste Karte, ohne die Rückseite anzusehen, und hört sich den Ausschnitt an. Er lässt sich beliebig oft wiederholen. Dann legt man die Karte verdeckt an die Stelle der eigenen Reihe, an die sie zeitlich gehört: ältere Werke nach links, neuere nach rechts.</p>
 <div class="linie">
-  <div><span>1741</span>Händel</div>
-  <div><span>1787</span>Mozart</div>
+  <div class="barock"><span>1741</span>Händel</div>
+  <div class="klassik"><span>1787</span>Mozart</div>
   <div class="neu"><span>?</span></div>
-  <div><span>1875</span>Bizet</div>
+  <div class="romantik"><span>1875</span>Bizet</div>
 </div>
 <p>Jetzt wird umgedreht. Passt das Jahr, bleibt die Karte liegen, sonst kommt sie weg. Danach ist der Nächste an der Reihe.</p>
 
@@ -45,6 +55,7 @@
 
 <h2>Schwieriger</h2>
 <p>Die Karte zählt nur, wenn man auch den Komponisten errät.</p>
+</main>
 
 <script src="../site/vendor/qrcode.js"></script>
 <script>
